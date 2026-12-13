@@ -41,8 +41,8 @@ resource "azurerm_user_assigned_identity" "this" {
 resource "azurerm_federated_identity_credential" "this" {
   for_each = local.federated_credentials
 
-  # No resource_group_name: the classic argument is deprecated (the credential's group derives from
-  # the identity id).
+  # No resource_group_name or parent_id: azurerm 5 removed both, and the credential's group derives
+  # from the identity id.
   name = each.value.cred_name
 
   user_assigned_identity_id = azurerm_user_assigned_identity.this[each.value.identity_name].id

@@ -42,7 +42,7 @@ zipmap, and the full resource objects. The resource group is passed by id and pa
 ```hcl
 module "user_assigned_managed_identity" {
   source  = "libre-devops/user-assigned-managed-identity/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids["rg-ldo-uks-prd-001"]
   location          = "uksouth"
@@ -106,15 +106,15 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -123,14 +123,14 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_federated_identity_credential.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/federated_identity_credential) | resource |
 | [azurerm_user_assigned_identity.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/user_assigned_identity) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for the identities. | `string` | n/a | yes |
 | <a name="input_resource_group_id"></a> [resource\_group\_id](#input\_resource\_group\_id) | Resource id of the resource group to create the identities in. The name is parsed from it (pass the rg module's ids output). | `string` | n/a | yes |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags applied to every identity (merged with any per-identity tags). | `map(string)` | `{}` | no |
@@ -139,10 +139,10 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_client_ids"></a> [client\_ids](#output\_client\_ids) | Map of identity name to the client (application) id (what workloads authenticate as). |
 | <a name="output_federated_credential_ids"></a> [federated\_credential\_ids](#output\_federated\_credential\_ids) | Map of "identity\|credential" to federated credential id. |
-| <a name="output_federated_credentials"></a> [federated\_credentials](#output\_federated\_credentials) | The federated credentials, keyed "identity\|credential". Curated projection (a full-object output would touch the resource's deprecated parent\_id / resource\_group\_name attributes). |
+| <a name="output_federated_credentials"></a> [federated\_credentials](#output\_federated\_credentials) | The federated credentials, keyed "identity\|credential": each one's id, name, identity id, issuer, subject and audience. |
 | <a name="output_ids"></a> [ids](#output\_ids) | Map of identity name to resource id. |
 | <a name="output_ids_zipmap"></a> [ids\_zipmap](#output\_ids\_zipmap) | Map of identity name to { name, id }, for easy composition with other modules. |
 | <a name="output_names"></a> [names](#output\_names) | Map of identity name to name (convenience passthrough). |

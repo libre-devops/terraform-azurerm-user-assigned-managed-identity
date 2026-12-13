@@ -34,7 +34,7 @@ output "tenant_ids" {
 }
 
 output "federated_credentials" {
-  description = "The federated credentials, keyed \"identity|credential\". Curated projection (a full-object output would touch the resource's deprecated parent_id / resource_group_name attributes)."
+  description = "The federated credentials, keyed \"identity|credential\": each one's id, name, identity id, issuer, subject and audience."
   value = {
     for k, c in azurerm_federated_identity_credential.this : k => {
       id                        = c.id

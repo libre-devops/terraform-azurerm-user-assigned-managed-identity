@@ -42,7 +42,7 @@ zipmap, and the full resource objects. The resource group is passed by id and pa
 ```hcl
 module "user_assigned_managed_identity" {
   source  = "libre-devops/user-assigned-managed-identity/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids["rg-ldo-uks-prd-001"]
   location          = "uksouth"
