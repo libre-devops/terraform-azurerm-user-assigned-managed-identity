@@ -9,3 +9,8 @@ provider "azurerm" {
   storage_use_azuread = true
   use_oidc            = true
 }
+
+# azapi writes the assignment restriction of each identity that sets assignment_restrictions.
+provider "azapi" {
+  use_oidc = true
+}

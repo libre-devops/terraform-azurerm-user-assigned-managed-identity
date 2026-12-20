@@ -14,10 +14,19 @@
 
 # Complete example
 
-The full surface of the module: a CI identity carrying two GitHub Actions federated credentials
-(workload identity federation, no client secret), a workload identity with per-identity tags, and a plain
-identity with nothing optional set (isolation_scope, whose only accepted value is Regional and whose
-availability is feature-gated, is exercised in the mocked tests). Run it with
-`just e2e complete`, which applies the stack then always destroys it.
+The full surface of the module, four identities:
+
+- a CI identity with two GitHub Actions federated credentials (workload identity federation, no
+  client secret);
+- an app identity with per-identity tags, isolation scope `Regional`, and an assignment restriction
+  to `Microsoft.Compute/virtualMachines` and `Microsoft.Web/sites`, so it can be assigned only to
+  virtual machines and App Service apps in its own region;
+- an identity with `assignment_restrictions = { providers = [] }`, the explicit form of "no
+  restriction";
+- a plain identity with nothing optional set.
+
+The two identities that set `assignment_restrictions` get the module's azapi write, so this example
+configures the azapi provider as well as azurerm. Run it with `just e2e complete`, which applies the
+stack then always destroys it. Identities and federated credentials are free.
 
 [![Terraform Registry](https://img.shields.io/badge/registry-libre--devops-7B42BC?logo=terraform&logoColor=white)](https://registry.terraform.io/namespaces/libre-devops)

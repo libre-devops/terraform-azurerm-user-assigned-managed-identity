@@ -14,11 +14,20 @@
 
 # Complete example
 
-The full surface of the module: a CI identity carrying two GitHub Actions federated credentials
-(workload identity federation, no client secret), a workload identity with per-identity tags, and a plain
-identity with nothing optional set (isolation_scope, whose only accepted value is Regional and whose
-availability is feature-gated, is exercised in the mocked tests). Run it with
-`just e2e complete`, which applies the stack then always destroys it.
+The full surface of the module, four identities:
+
+- a CI identity with two GitHub Actions federated credentials (workload identity federation, no
+  client secret);
+- an app identity with per-identity tags, isolation scope `Regional`, and an assignment restriction
+  to `Microsoft.Compute/virtualMachines` and `Microsoft.Web/sites`, so it can be assigned only to
+  virtual machines and App Service apps in its own region;
+- an identity with `assignment_restrictions = { providers = [] }`, the explicit form of "no
+  restriction";
+- a plain identity with nothing optional set.
+
+The two identities that set `assignment_restrictions` get the module's azapi write, so this example
+configures the azapi provider as well as azurerm. Run it with `just e2e complete`, which applies the
+stack then always destroys it. Identities and federated credentials are free.
 
 [![Terraform Registry](https://img.shields.io/badge/registry-libre--devops-7B42BC?logo=terraform&logoColor=white)](https://registry.terraform.io/namespaces/libre-devops)
 
@@ -49,10 +58,13 @@ module "rg" {
   resource_groups = [{ name = local.rg_name, location = local.location, tags = module.tags.tags }]
 }
 
-# Complete call: the full surface. A CI identity carrying two GitHub Actions federated credentials
-# (workload identity federation: the runner's OIDC token is exchanged for the identity, no client
-# secret), a workload identity with per-identity tags, and a plain identity with nothing optional set
-# (isolation_scope, feature-gated and Regional-only, is exercised in the mocked tests).
+# Complete call: the full surface.
+#   - A CI identity with two GitHub Actions federated credentials (workload identity federation: the
+#     runner's OIDC token is exchanged for the identity, no client secret).
+#   - An app identity that can be assigned only to App Service apps and virtual machines, and only
+#     in its own region. The restriction is the module's opt-in azapi write.
+#   - An identity with an explicit empty restriction, which is how a restriction is removed.
+#   - A plain identity with nothing optional set: no azapi call is made for it.
 module "user_assigned_managed_identity" {
   source = "../../"
 
@@ -76,7 +88,19 @@ module "user_assigned_managed_identity" {
     }
 
     "id-${var.short}-app-${var.loc}-${terraform.workspace}-002" = {
-      tags = { Component = "app" }
+      tags            = { Component = "app" }
+      isolation_scope = "Regional"
+      assignment_restrictions = {
+        providers = [
+          "Microsoft.Compute/virtualMachines",
+          "Microsoft.Web/sites",
+        ]
+      }
+    }
+
+    "id-${var.short}-open-${var.loc}-${terraform.workspace}-002" = {
+      isolation_scope         = "None"
+      assignment_restrictions = { providers = [] }
     }
 
     "id-${var.short}-plain-${var.loc}-${terraform.workspace}-002" = {}
@@ -89,6 +113,7 @@ module "user_assigned_managed_identity" {
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0, < 2.0.0 |
+| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | >= 2.11.0, < 3.0.0 |
 | <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
@@ -121,6 +146,7 @@ No resources.
 
 | Name | Description |
 | ---- | ----------- |
+| <a name="output_assignment_restrictions"></a> [assignment\_restrictions](#output\_assignment\_restrictions) | Map of identity name to the resource providers and types it can be assigned to (null where unset). |
 | <a name="output_client_ids"></a> [client\_ids](#output\_client\_ids) | Map of identity name to client (application) id. |
 | <a name="output_federated_credential_ids"></a> [federated\_credential\_ids](#output\_federated\_credential\_ids) | Map of "identity\|credential" to federated credential id. |
 | <a name="output_ids"></a> [ids](#output\_ids) | Map of identity name to resource id. |

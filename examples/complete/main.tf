@@ -21,10 +21,13 @@ module "rg" {
   resource_groups = [{ name = local.rg_name, location = local.location, tags = module.tags.tags }]
 }
 
-# Complete call: the full surface. A CI identity carrying two GitHub Actions federated credentials
-# (workload identity federation: the runner's OIDC token is exchanged for the identity, no client
-# secret), a workload identity with per-identity tags, and a plain identity with nothing optional set
-# (isolation_scope, feature-gated and Regional-only, is exercised in the mocked tests).
+# Complete call: the full surface.
+#   - A CI identity with two GitHub Actions federated credentials (workload identity federation: the
+#     runner's OIDC token is exchanged for the identity, no client secret).
+#   - An app identity that can be assigned only to App Service apps and virtual machines, and only
+#     in its own region. The restriction is the module's opt-in azapi write.
+#   - An identity with an explicit empty restriction, which is how a restriction is removed.
+#   - A plain identity with nothing optional set: no azapi call is made for it.
 module "user_assigned_managed_identity" {
   source = "../../"
 
@@ -48,7 +51,19 @@ module "user_assigned_managed_identity" {
     }
 
     "id-${var.short}-app-${var.loc}-${terraform.workspace}-002" = {
-      tags = { Component = "app" }
+      tags            = { Component = "app" }
+      isolation_scope = "Regional"
+      assignment_restrictions = {
+        providers = [
+          "Microsoft.Compute/virtualMachines",
+          "Microsoft.Web/sites",
+        ]
+      }
+    }
+
+    "id-${var.short}-open-${var.loc}-${terraform.workspace}-002" = {
+      isolation_scope         = "None"
+      assignment_restrictions = { providers = [] }
     }
 
     "id-${var.short}-plain-${var.loc}-${terraform.workspace}-002" = {}

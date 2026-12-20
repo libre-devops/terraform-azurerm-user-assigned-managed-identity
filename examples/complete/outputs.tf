@@ -1,3 +1,18 @@
+output "assignment_restrictions" {
+  description = "Map of identity name to the resource providers and types it can be assigned to (null where unset)."
+  value       = module.user_assigned_managed_identity.assignment_restrictions
+}
+
+output "client_ids" {
+  description = "Map of identity name to client (application) id."
+  value       = module.user_assigned_managed_identity.client_ids
+}
+
+output "federated_credential_ids" {
+  description = "Map of \"identity|credential\" to federated credential id."
+  value       = module.user_assigned_managed_identity.federated_credential_ids
+}
+
 output "ids" {
   description = "Map of identity name to resource id."
   value       = module.user_assigned_managed_identity.ids
@@ -13,17 +28,7 @@ output "principal_ids" {
   value       = module.user_assigned_managed_identity.principal_ids
 }
 
-output "client_ids" {
-  description = "Map of identity name to client (application) id."
-  value       = module.user_assigned_managed_identity.client_ids
-}
-
 output "tenant_ids" {
   description = "Map of identity name to tenant id."
   value       = module.user_assigned_managed_identity.tenant_ids
-}
-
-output "federated_credential_ids" {
-  description = "Map of \"identity|credential\" to federated credential id."
-  value       = module.user_assigned_managed_identity.federated_credential_ids
 }
